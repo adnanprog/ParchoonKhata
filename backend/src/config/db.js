@@ -26,7 +26,15 @@ const hasCoreTables = db
   .get();
 
 if (Number(hasCoreTables?.count || 0) < 6) {
-  const schemaPath = path.resolve(__dirname, '..', '..', '..', 'database', 'schema.sqlite.sql');
+  const schemaCandidates = [
+    path.resolve(process.cwd(), '..', 'database', 'schema.sqlite.sql'),
+    path.resolve(process.cwd(), 'database', 'schema.sqlite.sql'),
+    path.resolve(__dirname, '..', '..', 'database', 'schema.sqlite.sql'),
+  ];
+  const schemaPath = schemaCandidates.find((p) => fs.existsSync(p));
+  if (!schemaPath) {
+    throw new Error('schema.sqlite.sql not found in expected locations');
+  }
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
   db.exec(schemaSql);
 }

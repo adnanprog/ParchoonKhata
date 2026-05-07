@@ -1,0 +1,43 @@
+const Database = require('better-sqlite3');
+const path = require('path');
+
+const dbPath = process.env.DB_PATH
+  ? path.resolve(__dirname, '..', '..', process.env.DB_PATH)
+  : path.resolve(__dirname, '..', '..', '..', 'database', 'app.db');
+
+const db = new Database(dbPath);
+
+// Keep foreign keys enforced for relational integrity.
+db.pragma('foreign_keys = ON');
+
+// Lightweight auto-migration for local SQLite deployments.
+db.exec(`
+CREATE TABLE IF NOT EXISTS parties (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  type TEXT NOT NULL CHECK (type IN ('CUSTOMER','SUPPLIER')),
+  name TEXT NOT NULL,
+  phone TEXT,
+  address TEXT,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_parties_type_name ON parties(type, name);
+`);
+
+const grnCols = db.prepare(`PRAGMA table_info(grn_headers)`).all();
+if (!grnCols.some((col) => col.name === 'party_id')) {
+  db.exec(`ALTER TABLE grn_headers ADD COLUMN party_id INTEGER REFERENCES parties(id) ON UPDATE CASCADE ON DELETE RESTRICT`);
+}
+
+const salesCols = db.prepare(`PRAGMA table_info(sales_headers)`).all();
+if (!salesCols.some((col) => col.name === 'party_id')) {
+  db.exec(`ALTER TABLE sales_headers ADD COLUMN party_id INTEGER REFERENCES parties(id) ON UPDATE CASCADE ON DELETE RESTRICT`);
+}
+
+const itemCols = db.prepare(`PRAGMA table_info(items)`).all();
+if (!itemCols.some((col) => col.name === 'sales_price')) {
+  db.exec(`ALTER TABLE items ADD COLUMN sales_price REAL NOT NULL DEFAULT 0`);
+}
+
+module.exports = db;

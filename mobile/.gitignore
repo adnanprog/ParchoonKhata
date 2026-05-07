@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+node_modules/
+backend/node_modules/
+mobile/node_modules/
+.expo/

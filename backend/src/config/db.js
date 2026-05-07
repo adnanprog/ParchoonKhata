@@ -16,6 +16,21 @@ const db = new Database(dbPath);
 // Keep foreign keys enforced for relational integrity.
 db.pragma('foreign_keys = ON');
 
+const hasCoreTables = db
+  .prepare(
+    `SELECT COUNT(1) AS count
+     FROM sqlite_master
+     WHERE type = 'table'
+       AND name IN ('items', 'grn_headers', 'grn_lines', 'sales_headers', 'sales_lines', 'stock_ledger')`
+  )
+  .get();
+
+if (Number(hasCoreTables?.count || 0) < 6) {
+  const schemaPath = path.resolve(__dirname, '..', '..', '..', 'database', 'schema.sqlite.sql');
+  const schemaSql = fs.readFileSync(schemaPath, 'utf8');
+  db.exec(schemaSql);
+}
+
 // Lightweight auto-migration for local SQLite deployments.
 db.exec(`
 CREATE TABLE IF NOT EXISTS parties (

@@ -25,6 +25,12 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "apiBaseUrl": "https://parchoonkhata-production.up.railway.app",
+      "eas": {
+        "projectId": "8bb25b32-1bcc-4f1d-9862-3102b4a90350"
+      }
     }
   }
 }

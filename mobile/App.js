@@ -21,6 +21,8 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 function resolveApiBaseUrl() {
   const envUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
   if (envUrl) return envUrl;
+  const extraUrl = Constants?.expoConfig?.extra?.apiBaseUrl;
+  if (extraUrl) return String(extraUrl).replace(/\/+$/, '');
 
   const hostCandidates = [
     Constants?.expoConfig?.hostUri,

@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  ImageBackground,
   Linking,
   Modal,
   NativeModules,
@@ -47,6 +48,25 @@ const API_BASE_URL = resolveApiBaseUrl();
 
 export default function App() {
   const [screen, setScreen] = useState('home');
+  const [showSplash, setShowSplash] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowSplash(false);
+    }, 1800);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showSplash) {
+    return (
+      <ImageBackground
+        source={require('./assets/splashscreen.jpg')}
+        style={styles.appSplash}
+        resizeMode="cover"
+      />
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1195,6 +1215,7 @@ function Header({ title, onBack }) {
 }
 
 const styles = StyleSheet.create({
+  appSplash: { flex: 1, width: '100%', height: '100%' },
   container: { flex: 1, backgroundColor: '#f5f7ff' },
   screenWrap: { flex: 1, paddingHorizontal: 16, paddingTop: 16 },
   homeWrap: { flex: 1, paddingHorizontal: 16, paddingTop: 24 },

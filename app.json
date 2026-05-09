@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "4cfe33f7-8bc3-40cb-9940-e9a80c2e24ab"
+      }
+    },
+    "android": {
+      "package": "com.basic2advance.saasinventoryreorderbackend"
+    }
+  }
+}
